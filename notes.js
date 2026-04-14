@@ -62,13 +62,13 @@ class Note {
         
         const distance = Math.abs(this.y - hitLineY);
         
-        if (distance < 20) {
+        if (distance < 35) {
             this.hit = true;
             return 'perfect';
-        } else if (distance < 40) {
+        } else if (distance < 60) {
             this.hit = true;
             return 'good';
-        } else if (distance < 60) {
+        } else if (distance < 90) {
             this.hit = true;
             return 'bad';
         }
@@ -89,8 +89,8 @@ class NoteManager {
     constructor(bpm) {
         this.bpm = bpm;
         this.notes = [];
-        this.spawnTimer = 0;
-        this.noteInterval = 60 / bpm * 1000 / 16.67;
+        this.lastSpawnTime = 0;
+        this.noteInterval = 60 / bpm * 1000;
         this.patternIndex = 0;
     }
 
@@ -111,17 +111,16 @@ class NoteManager {
         return patterns[this.patternIndex++ % patterns.length];
     }
 
-    update() {
-        this.spawnTimer++;
-        
-        if (this.spawnTimer >= this.noteInterval) {
-            this.spawnTimer = 0;
-            
+    update(deltaTime) {
+        const currentTime = Date.now();
+
+        if (currentTime - this.lastSpawnTime >= this.noteInterval) {
+            this.lastSpawnTime = currentTime;
+
             const pattern = this.generatePattern();
-            const time = Date.now();
-            
+
             for (const lane of pattern) {
-                this.notes.push(new Note(lane, time, 'tap'));
+                this.notes.push(new Note(lane, currentTime, 'tap'));
             }
         }
 
@@ -130,7 +129,7 @@ class NoteManager {
             note.update(speed);
         }
 
-        this.notes = this.notes.filter(note => 
+        this.notes = this.notes.filter(note =>
             !note.hit && !note.missed && note.y < 800
         );
     }
