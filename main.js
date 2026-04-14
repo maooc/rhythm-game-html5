@@ -97,6 +97,7 @@ class Game {
         this.audioManager.init();
         
         this.noteManager = new NoteManager(this.bpm);
+        this.noteManager.start();
         
         this.score = 0;
         this.combo = 0;
