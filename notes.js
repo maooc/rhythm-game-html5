@@ -62,13 +62,13 @@ class Note {
         
         const distance = Math.abs(this.y - hitLineY);
         
-        if (distance < 20) {
+        if (distance < 45) {
             this.hit = true;
             return 'perfect';
-        } else if (distance < 40) {
+        } else if (distance < 80) {
             this.hit = true;
             return 'good';
-        } else if (distance < 60) {
+        } else if (distance < 120) {
             this.hit = true;
             return 'bad';
         }
@@ -90,25 +90,31 @@ class NoteManager {
         this.bpm = bpm;
         this.notes = [];
         this.spawnTimer = 0;
-        this.noteInterval = 60 / bpm * 1000 / 16.67;
+        this.noteInterval = 60 / bpm * 1000 / 16.67 / 2;
         this.patternIndex = 0;
+        this.noteIndex = 0;
     }
 
-    generatePattern() {
+    generateNote() {
         const patterns = [
-            [0, 1, 2, 3],
-            [0, 2, 1, 3],
-            [1, 2, 0, 3],
-            [0, 1, 0, 2],
-            [1, 2, 1, 3],
-            [0, 3, 1, 2],
-            [0, 1, 2, 1],
-            [2, 3, 2, 1],
-            [0, 2, 0, 2],
-            [1, 3, 1, 3]
+            [0, 1, 2, 3, 1, 2, 0, 3],
+            [0, 2, 1, 3, 2, 1, 3, 0],
+            [1, 2, 0, 3, 0, 1, 2, 3],
+            [0, 1, 0, 2, 1, 2, 1, 3],
+            [2, 3, 1, 0, 1, 3, 2, 0],
+            [0, 3, 1, 2, 3, 0, 2, 1],
         ];
         
-        return patterns[this.patternIndex++ % patterns.length];
+        const pattern = patterns[this.patternIndex % patterns.length];
+        const lane = pattern[this.noteIndex % pattern.length];
+        this.noteIndex++;
+        
+        if (this.noteIndex >= pattern.length) {
+            this.noteIndex = 0;
+            this.patternIndex++;
+        }
+        
+        return lane;
     }
 
     update() {
@@ -117,12 +123,10 @@ class NoteManager {
         if (this.spawnTimer >= this.noteInterval) {
             this.spawnTimer = 0;
             
-            const pattern = this.generatePattern();
+            const lane = this.generateNote();
             const time = Date.now();
             
-            for (const lane of pattern) {
-                this.notes.push(new Note(lane, time, 'tap'));
-            }
+            this.notes.push(new Note(lane, time, 'tap'));
         }
 
         const speed = 6;
