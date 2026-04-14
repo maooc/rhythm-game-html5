@@ -127,7 +127,7 @@ class Game {
             return;
         }
         
-        this.noteManager.update();
+        this.noteManager.update(deltaTime);
         
         const missed = this.noteManager.checkMiss(this.hitLineY);
         if (missed > 0) {
